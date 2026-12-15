@@ -13,4 +13,7 @@ http://www.winprofx.ae/* https://winprofx.com/:splat 301!
 
 # SPA catch-all — serves index.html for all routes not matched by a static file.
 # Required for Cloudflare Pages (netlify.toml catch-all is ignored by Cloudflare).
+# Static asset pass-throughs — must come BEFORE the catch-all so Cloudflare Pages
+# does not rewrite PDF/document requests to index.html.
+/documents/* /documents/:splat 200
 /* /index.html 200
