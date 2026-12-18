@@ -1,99 +1,42 @@
 User-agent: *
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
-User-agent: Amazonbot
-Disallow: /
-
-User-agent: Applebot-Extended
-Disallow: /
-
-User-agent: Bytespider
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: CloudflareBrowserRenderingCrawler
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
-User-agent: GPTBot
-Allow: /
-
-User-agent: meta-externalagent
-Disallow: /
-
-# END Cloudflare Managed Content
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: *
-Allow: /
-Disallow: /admin
 Disallow: /admin/
-Disallow: /dashboard
 Disallow: /dashboard/
-Disallow: /portal
 Disallow: /portal/
-Disallow: /login
-Disallow: /login/
-Disallow: /register
-Disallow: /register/
-Disallow: /client
 Disallow: /client/
-Disallow: /ib
-Disallow: /ib/
-Disallow: /partner/dashboard
-Disallow: /partner/dashboard/
-Disallow: /my
-Disallow: /my/
-Disallow: /account
 Disallow: /account/
-Disallow: /profile
 Disallow: /profile/
-Disallow: /settings
 Disallow: /settings/
-Disallow: /forget
-Disallow: /forget/
-Disallow: /forgot-password
-Disallow: /forgot-password/
-Disallow: /reset-password
-Disallow: /reset-password/
-Disallow: /verify-email
-Disallow: /verify-email/
-Disallow: /payment
+Disallow: /login/
+Disallow: /kyc/
 Disallow: /payment/
 Disallow: /deposit/
 Disallow: /withdraw/
-Disallow: /kyc
-Disallow: /kyc/
-Disallow: /download-statement
-Disallow: /download-statement/
-Disallow: /*?ref=
-Disallow: /*?ib=
-Disallow: /*?token=
-Disallow: /*?session=
-Disallow: /*?verify=
-Disallow: /*?reset=
-Disallow: /*?password=
-Disallow: /*?email=
-Disallow: /*?otp=
-Disallow: /*?code=
+
+# ChatGPT Search
+User-agent: OAI-SearchBot
+Allow: /
+
+# Claude Search
+User-agent: Claude-SearchBot
+Allow: /
+
+# Perplexity Search
+User-agent: PerplexityBot
+Allow: /
+
+# OpenAI model training
+User-agent: GPTBot
+Disallow: /
+
+# Anthropic model training
+User-agent: ClaudeBot
+Disallow: /
+
+# Apple model training
+User-agent: Applebot-Extended
+Disallow: /
 
 Sitemap: https://winprofx.com/sitemap.xml
