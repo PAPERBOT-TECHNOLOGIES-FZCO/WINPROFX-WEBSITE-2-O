@@ -6,32 +6,13 @@ import SeoHead from '@/components/seo-head'
 import { useSeo } from '@/hooks/use-seo'
 import { useTranslation } from 'react-i18next'
 import { y, duration, once } from '@/utilities/animation'
-import { motion } from 'framer-motion';
-import { useState, useMemo } from 'react';
+import { motion as Motion } from 'framer-motion';
+import { useState } from 'react';
 import WhyFx from '../../components/currency/why-fx';
 
 import banner_bg from '@/assets/img/economic-calender/bg.png';
 
-// WINPROFX Trading Schedule — Holiday Notice (all times GMT+3)
-// Source: WINPRO Prime Holiday Notice Sep 2026
-const HOLIDAYS = [
-    // 07 Sep 2026 — Monday
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Metals',                       event: 'Market Holiday',  impact: 'Early Close @ 21:30' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'OIL / Energies (BRNUSD)',      event: 'Market Holiday',  impact: 'Early Close @ 20:30' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'OIL / Energies (WTIUSD)',      event: 'Market Holiday',  impact: 'Early Close @ 21:30' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'OIL / Energies (XNGUSD)',      event: 'Market Holiday',  impact: 'Early Close @ 21:30' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Indices – GERMAN',             event: 'Market Holiday',  impact: 'Early Close @ 23:00' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Indices – JP225Roll',          event: 'Market Holiday',  impact: 'Early Close @ 20:00' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Indices – UK100c',             event: 'Market Holiday',  impact: 'Early Close @ 23:00' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Indices – US30c',              event: 'Market Holiday',  impact: 'Early Close @ 20:00' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Indices – US500c',             event: 'Market Holiday',  impact: 'Early Close @ 20:00' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Indices – USNDX',              event: 'Market Holiday',  impact: 'Early Close @ 20:00' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'US Shares – NYSE',             event: 'Market Holiday',  impact: 'Closed' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'US Shares – NDAQ',             event: 'Market Holiday',  impact: 'Closed' },
-    { date: '07 Sep 2026',  day: 'Monday',    market: 'Futures GOLDN2026',            event: 'Market Holiday',  impact: 'Early Close @ 21:30' },
-    // 30 Sep 2026 — Wednesday (normal schedule — no changes)
-    { date: '30 Sep 2026',  day: 'Wednesday', market: 'All Instruments',              event: 'No Changes',      impact: 'Normal Schedule' },
-]
+import useHolidayCalendar from '@/hooks/use-holiday-calendar'
 
 const impactColor = (impact) => {
     if (impact === 'Closed') return 'bg-red-500/15 text-red-400 border-red-500/20'
@@ -49,15 +30,18 @@ export default function HolidayCalendar() {
 
     const [filterMarket, setFilterMarket] = useState('all')
 
-    const marketOptions = useMemo(() => {
-        const cats = ['All Markets', 'Metals', 'OIL / Energies', 'Indices', 'US Shares', 'Futures']
-        return [{ value: 'all', name: 'All Markets' }, ...cats.slice(1).map(c => ({ value: c, name: c }))]
-    }, [])
-
-    const filtered = useMemo(() => HOLIDAYS.filter(row => {
-        if (filterMarket !== 'all' && !row.market.includes(filterMarket)) return false
-        return true
-    }), [filterMarket])
+    const [period, setPeriod] = useState('all')
+    const { rows, loading, error } = useHolidayCalendar()
+    const markets = [...new Set(rows.map(row => row.category))]
+    const months = [...new Set(rows.map(row => row.month))]
+    const filtered = rows.filter(row =>
+        (filterMarket === 'all' || row.category === filterMarket) &&
+        (period === 'all' || period === row.month ||
+            (period === 'past' && row.past) || (period === 'upcoming' && !row.past)))
+    const zones = new Set(filtered.map(row => row.timezone))
+    const message = loading ? 'Loading schedule…' : error
+        ? 'The schedule is unavailable. Please reload to try again.'
+        : 'No schedules match your selection.'
 
     const faqItems = faqKeys.map((key) => ({
         title: hc(`faqs.${key}.title`),
@@ -78,24 +62,24 @@ export default function HolidayCalendar() {
                 <img className="absolute bottom-0 left-0 w-full h-auto object-cover -z-10 pointer-events-none" src={banner_bg} alt="" />
                 <Container>
                     <div className="max-w-160 mx-auto text-center flex flex-col gap-y-2.5 md:gap-y-4 lg:gap-y-6 lg:mb-6 xl:mb-21">
-                        <motion.h1
+                        <Motion.h1
                             initial={{ opacity: 0, y: y }}
                             whileInView={{ opacity: 1, y: 0 }}
                             transition={{ duration: duration, delay: 0.1 }}
                             viewport={{ once: once, amount: 0.2 }}
                             className="h1 w-max mx-auto"
-                        >{hc('h1')}</motion.h1>
-                        <motion.p
+                        >{hc('h1')}</Motion.h1>
+                        <Motion.p
                             initial={{ opacity: 0, y: y }}
                             whileInView={{ opacity: 1, y: 0 }}
                             transition={{ duration: duration, delay: 0.2 }}
                             viewport={{ once: once, amount: 0.2 }}
                             className="text-para2 max-w-108 mx-auto"
-                        >{hc('heroDescription')}</motion.p>
+                        >{hc('heroDescription')}</Motion.p>
                     </div>
 
                     {/* Calendar table */}
-                    <motion.div
+                    <Motion.div
                         initial={{ opacity: 0, y: y }}
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: duration, delay: 0.3 }}
@@ -109,12 +93,13 @@ export default function HolidayCalendar() {
                                     <label className="block font-normal uppercase text-white leading-normal text-sm">Market</label>
                                     <div className="relative">
                                         <select
-                                            value={filterMarket}
+                                            aria-label="Market" value={filterMarket}
                                             onChange={e => setFilterMarket(e.target.value)}
                                             className="w-full px-4 pr-10 border border-solid border-white/24 rounded-full font-medium text-sm bg-[#05060A] text-white min-h-13 appearance-none cursor-pointer outline-none"
                                         >
-                                            {marketOptions.map(opt => (
-                                                <option key={opt.value} value={opt.value}>{opt.name}</option>
+                                            <option value="all">All Markets</option>
+                                            {markets.map(market => (
+                                                <option key={market} value={market}>{market}</option>
                                             ))}
                                         </select>
                                         <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/50">
@@ -122,16 +107,32 @@ export default function HolidayCalendar() {
                                         </span>
                                     </div>
                                 </div>
-                                {filterMarket !== 'all' && (
+                                <label className="flex flex-col gap-2 text-sm text-white">
+                                    PERIOD
+                                    <select aria-label="Period" value={period} onChange={e => setPeriod(e.target.value)}
+                                        className="px-4 rounded-full border border-white/24 bg-[#05060A] text-white min-h-13">
+                                        <option value="all">All dates</option>
+                                        <option value="upcoming">Upcoming</option>
+                                        <option value="past">Previous</option>
+                                        {months.map(month => (
+                                            <option key={month} value={month}>
+                                                {new Date(month + '-01T00:00:00Z').toLocaleDateString('en-GB', {
+                                                    month: 'long', year: 'numeric', timeZone: 'UTC',
+                                                })}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                {(filterMarket !== 'all' || period !== 'all') && (
                                     <button
-                                        onClick={() => setFilterMarket('all')}
+                                        onClick={() => { setFilterMarket('all'); setPeriod('all') }}
                                         className="text-xs text-white/40 hover:text-white/80 underline underline-offset-2 transition-colors cursor-pointer pb-2"
                                     >
                                         Clear filter
                                     </button>
                                 )}
                             </div>
-                            <span className="ml-auto text-xs text-white/40 italic">All times GMT+3</span>
+                            <span className="ml-auto text-xs text-white/40 italic">{zones.size === 1 && 'All times ' + filtered[0].timezone}</span>
                         </div>
 
                         {/* Table — desktop */}
@@ -149,7 +150,7 @@ export default function HolidayCalendar() {
                                 <tbody>
                                     {filtered.length === 0 ? (
                                         <tr>
-                                            <td colSpan={5} className="text-center text-white/30 py-10">No results match the selected filters.</td>
+                                            <td colSpan={5} className="text-center text-white/30 py-10">{message}</td>
                                         </tr>
                                     ) : filtered.map((row, idx) => (
                                         <tr key={idx}>
@@ -163,7 +164,7 @@ export default function HolidayCalendar() {
                                             <td className="whitespace-nowrap">{row.event}</td>
                                             <td>
                                                 <span className={`inline-flex px-3 py-1 rounded-full border text-xs font-medium whitespace-nowrap ${impactColor(row.impact)}`}>
-                                                    {row.impact}
+                                                    {row.impact}{zones.size > 1 && row.impact.includes('@') && ' ' + row.timezone}
                                                 </span>
                                             </td>
                                         </tr>
@@ -175,13 +176,13 @@ export default function HolidayCalendar() {
                         {/* Cards — mobile */}
                         <div className="flex md:hidden flex-col gap-3">
                             {filtered.length === 0 ? (
-                                <p className="text-center text-white/30 py-10">No results match the selected filters.</p>
+                                <p className="text-center text-white/30 py-10">{message}</p>
                             ) : filtered.map((row, idx) => (
                                 <div key={idx} className="rounded-xl border border-white/8 bg-white/3 p-4 flex flex-col gap-2">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-white font-semibold text-sm">{row.date}</span>
                                         <span className={`inline-flex px-2.5 py-1 rounded-full border text-xs font-medium ${impactColor(row.impact)}`}>
-                                            {row.impact}
+                                            {row.impact}{zones.size > 1 && row.impact.includes('@') && ' ' + row.timezone}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2 flex-wrap">
@@ -195,7 +196,7 @@ export default function HolidayCalendar() {
                             ))}
                         </div>
                         <p className="text-xs text-white/30 italic pt-4 pb-4">Trading hours are subject to liquidity provider availability and may change without prior notice.</p>
-                    </motion.div>
+                    </Motion.div>
                 </Container>
             </div>
 
@@ -203,7 +204,7 @@ export default function HolidayCalendar() {
             <div className="common-padding">
                 <Container>
                     <div className="max-w-285 mx-auto flex flex-wrap items-center gap-y-6 md:gap-y-8 xl:gap-12.5 w-full h-full">
-                        <motion.div
+                        <Motion.div
                             initial={{ opacity: 0, x: -y - 20 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             transition={{ duration: duration, delay: 0.1 }}
@@ -213,8 +214,8 @@ export default function HolidayCalendar() {
                             <h3 className="h2 xl:max-w-105">{hc('sections.understanding.title')}</h3>
                             <p className="text-para2">{hc('sections.understanding.p1')}</p>
                             <p className="text-para2">{hc('sections.understanding.p2')}</p>
-                        </motion.div>
-                        <motion.div
+                        </Motion.div>
+                        <Motion.div
                             initial={{ opacity: 0, x: y + 20 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             transition={{ duration: duration, delay: 0.1 }}
@@ -226,7 +227,7 @@ export default function HolidayCalendar() {
                                 src="https://images.pexels.com/photos/3760093/pexels-photo-3760093.jpeg?auto=compress&w=800&h=600&dpr=1"
                                 alt="Trading calendar"
                             />
-                        </motion.div>
+                        </Motion.div>
                     </div>
                 </Container>
             </div>
@@ -234,7 +235,7 @@ export default function HolidayCalendar() {
             <div>
                 <Container>
                     <div className="max-w-285 mx-auto flex flex-wrap items-center flex-row-reverse gap-6 md:gap-12.5 w-full h-full">
-                        <motion.div
+                        <Motion.div
                             initial={{ opacity: 0, x: y + 20 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             transition={{ duration: duration, delay: 0.1 }}
@@ -244,8 +245,8 @@ export default function HolidayCalendar() {
                             <h3 className="h2">{hc('sections.whyUse.title')}</h3>
                             <p className="text-para2">{hc('sections.whyUse.p1')}</p>
                             <p className="text-para2">{hc('sections.whyUse.p2')}</p>
-                        </motion.div>
-                        <motion.div
+                        </Motion.div>
+                        <Motion.div
                             initial={{ opacity: 0, x: -y - 20 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             transition={{ duration: duration, delay: 0.1 }}
@@ -257,7 +258,7 @@ export default function HolidayCalendar() {
                                 src="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&w=800&h=600&dpr=1"
                                 alt="Market holidays"
                             />
-                        </motion.div>
+                        </Motion.div>
                     </div>
                 </Container>
             </div>
